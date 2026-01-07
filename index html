@@ -1,1 +1,621 @@
 
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sandbox Prototype — Step 1: Entry Gate</title>
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.09);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.68);
+      --danger: #ff5a6a;
+      --ok: #55d39e;
+      --accent: #7aa6ff;
+      --shadow: 0 18px 60px rgba(0,0,0,0.45);
+      --radius: 18px;
+      --radius2: 12px;
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(122,166,255,0.25), transparent 55%),
+        radial-gradient(900px 700px at 90% 20%, rgba(85,211,158,0.20), transparent 55%),
+        radial-gradient(1100px 800px at 55% 100%, rgba(255,90,106,0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+    }
+    .app{
+      width: min(980px, 100%);
+      display: grid;
+      gap: 16px;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--panel), rgba(255,255,255,0.03));
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.10);
+      backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      line-height:1.2;
+    }
+    .brand strong{
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.86);
+    }
+    .brand span{
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      font-size: 12px;
+      color: rgba(255,255,255,0.82);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      white-space: nowrap;
+    }
+    .pill.ok{ border-color: rgba(85,211,158,0.40); }
+    .pill.warn{ border-color: rgba(255,90,106,0.40); }
+
+    .panel{
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--panel), rgba(255,255,255,0.03));
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.10);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    .panel-inner{
+      padding: 22px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size: 22px;
+      letter-spacing: 0.01em;
+    }
+    p{
+      margin:0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .card{
+      border-radius: var(--radius2);
+      padding: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    label{
+      display:block;
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.82);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    input[type="text"], input[type="password"]{
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.22);
+      color: var(--text);
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus{
+      border-color: rgba(122,166,255,0.55);
+      box-shadow: 0 0 0 4px rgba(122,166,255,0.15);
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    .hint{
+      margin-top: 6px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.62);
+    }
+
+    .error{
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--danger);
+      display:none;
+    }
+    .error.show{ display:block; }
+
+    .check{
+      display:flex;
+      align-items:flex-start;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+    .check input{ margin-top: 2px; }
+    .check small{
+      display:block;
+      color: rgba(255,255,255,0.72);
+      line-height: 1.35;
+    }
+
+    .actions{
+      display:flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button{
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.10);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    button:hover{ background: rgba(255,255,255,0.14); }
+    button.primary{
+      border-color: rgba(122,166,255,0.55);
+      background: rgba(122,166,255,0.18);
+    }
+    button.primary:hover{ background: rgba(122,166,255,0.24); }
+    button.danger{
+      border-color: rgba(255,90,106,0.55);
+      background: rgba(255,90,106,0.12);
+    }
+
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,0.10);
+      margin: 14px 0;
+    }
+
+    .log{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: rgba(255,255,255,0.74);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.10);
+      min-height: 120px;
+    }
+
+    .screen{
+      display:none;
+    }
+    .screen.active{
+      display:block;
+    }
+
+    .sandbox-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(85,211,158,0.14);
+      border: 1px solid rgba(85,211,158,0.40);
+      color: rgba(255,255,255,0.86);
+    }
+
+    .footer-note{
+      padding: 14px 16px;
+      color: rgba(255,255,255,0.58);
+      font-size: 12px;
+      text-align:center;
+    }
+    a{ color: rgba(122,166,255,0.95); text-decoration:none; }
+    a:hover{ text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <strong>Sandbox Interaction System</strong>
+        <span>Prototype — Step 1: Entry Gate</span>
+      </div>
+      <div class="status">
+        <div id="pillState" class="pill warn">State: Gate</div>
+        <div id="pillSession" class="pill">Session: none</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-inner">
+
+        <!-- SCREEN: ENTRY GATE -->
+        <section id="screenGate" class="screen active" aria-labelledby="gateTitle">
+          <div class="grid">
+            <div>
+              <h1 id="gateTitle">Entry Gate</h1>
+              <p>
+                This gate creates a lightweight session and transitions into the Sandbox.
+                It is designed to be strict about consent and predictable about state.
+              </p>
+
+              <div class="card">
+                <form id="gateForm" novalidate>
+                  <div class="row">
+                    <div>
+                      <label for="handle">Name / Handle</label>
+                      <input id="handle" name="handle" type="text" autocomplete="nickname" placeholder="e.g., Kevin" />
+                      <div class="hint">Used for display + session metadata.</div>
+                      <div id="errHandle" class="error">Please enter a handle (2+ characters).</div>
+                    </div>
+
+                    <div>
+                      <label for="passphrase">Passphrase</label>
+                      <input id="passphrase" name="passphrase" type="password" autocomplete="off" placeholder="Enter passphrase" />
+                      <div class="hint">Default passphrase is <strong>456</strong> (change in JS config).</div>
+                      <div id="errPass" class="error">Incorrect passphrase.</div>
+                    </div>
+                  </div>
+
+                  <div class="check">
+                    <input id="consent" type="checkbox" />
+                    <div>
+                      <label for="consent" style="margin:0 0 4px; text-transform:none; letter-spacing:0; font-size:13px;">
+                        Consent to enter
+                      </label>
+                      <small>
+                        By entering, you agree this is a prototype experience (no guarantees, no permanence),
+                        and you understand you can reset the session at any time.
+                      </small>
+                      <div id="errConsent" class="error">Consent is required to proceed.</div>
+                    </div>
+                  </div>
+
+                  <div class="actions">
+                    <button class="primary" type="submit">Enter Sandbox</button>
+                    <button type="button" id="btnAutofill">Autofill Demo</button>
+                    <button class="danger" type="button" id="btnResetAll">Reset Gate</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="card">
+                <h1 style="font-size:16px; margin-bottom:10px;">Debug / State</h1>
+                <div id="debug" class="log"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <h1 style="font-size:16px; margin-bottom:8px;">Entry Gate Rules</h1>
+                <p style="margin-bottom:0;">
+                  - Handle required (2+ chars)<br/>
+                  - Passphrase required and must match configured value<br/>
+                  - Consent required<br/>
+                  - On success: session saved to <code>localStorage</code> and UI transitions
+                </p>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="card">
+                <h1 style="font-size:16px; margin-bottom:8px;">What’s next</h1>
+                <p style="margin-bottom:0;">
+                  Step 2 typically adds: intent selection, sandbox mode choice, or an interaction primer.
+                  This prototype already includes a clean state machine hook for that.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN: SANDBOX (placeholder for Step 2+) -->
+        <section id="screenSandbox" class="screen" aria-labelledby="sbTitle">
+          <div class="sandbox-title">
+            <div>
+              <h1 id="sbTitle">Sandbox</h1>
+              <p id="sbWelcome" style="margin:0; color: var(--muted);"></p>
+            </div>
+            <div class="badge">Gate Passed</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card">
+            <p style="margin:0 0 10px;">
+              This is the post-gate placeholder screen. Step 2 will replace or extend this section.
+            </p>
+            <div class="actions">
+              <button type="button" id="btnBackToGate">Return to Gate (keep session)</button>
+              <button class="danger" type="button" id="btnClearSession">Clear Session</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card">
+            <h1 style="font-size:16px; margin-bottom:10px;">Session Snapshot</h1>
+            <div id="sbSession" class="log"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="footer-note">
+        Tip: In Replit, create a single <code>index.html</code> file and paste everything above. Press “Run.”
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    // Step 1: Entry Gate Config
+    // =========================
+    const CONFIG = {
+      requiredPassphrase: "456",    // Change this to whatever your designed gate uses
+      sessionKey: "sandbox.session.v1",
+      minHandleLen: 2,
+    };
+
+    // Simple state machine for prototype
+    const STATE = {
+      GATE: "GATE",
+      SANDBOX: "SANDBOX",
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+
+    const els = {
+      pillState: $("#pillState"),
+      pillSession: $("#pillSession"),
+
+      screenGate: $("#screenGate"),
+      screenSandbox: $("#screenSandbox"),
+
+      gateForm: $("#gateForm"),
+      handle: $("#handle"),
+      passphrase: $("#passphrase"),
+      consent: $("#consent"),
+
+      errHandle: $("#errHandle"),
+      errPass: $("#errPass"),
+      errConsent: $("#errConsent"),
+
+      btnAutofill: $("#btnAutofill"),
+      btnResetAll: $("#btnResetAll"),
+
+      debug: $("#debug"),
+
+      sbWelcome: $("#sbWelcome"),
+      sbSession: $("#sbSession"),
+      btnBackToGate: $("#btnBackToGate"),
+      btnClearSession: $("#btnClearSession"),
+    };
+
+    function nowISO(){
+      return new Date().toISOString();
+    }
+
+    function readSession(){
+      try{
+        const raw = localStorage.getItem(CONFIG.sessionKey);
+        return raw ? JSON.parse(raw) : null;
+      }catch{
+        return null;
+      }
+    }
+
+    function writeSession(session){
+      localStorage.setItem(CONFIG.sessionKey, JSON.stringify(session));
+    }
+
+    function clearSession(){
+      localStorage.removeItem(CONFIG.sessionKey);
+    }
+
+    function setState(next){
+      // UI screens
+      els.screenGate.classList.toggle("active", next === STATE.GATE);
+      els.screenSandbox.classList.toggle("active", next === STATE.SANDBOX);
+
+      // Top pills
+      els.pillState.textContent = `State: ${next === STATE.GATE ? "Gate" : "Sandbox"}`;
+      els.pillState.classList.toggle("ok", next === STATE.SANDBOX);
+      els.pillState.classList.toggle("warn", next === STATE.GATE);
+
+      const s = readSession();
+      els.pillSession.textContent = s ? `Session: ${s.handle}` : "Session: none";
+
+      renderDebug();
+      if(next === STATE.SANDBOX) renderSandbox();
+    }
+
+    function showError(el, show){
+      el.classList.toggle("show", !!show);
+    }
+
+    function validateGate(){
+      const handle = (els.handle.value || "").trim();
+      const pass = (els.passphrase.value || "").trim();
+      const consent = !!els.consent.checked;
+
+      const handleOk = handle.length >= CONFIG.minHandleLen;
+      const passOk = pass.length > 0 && pass === CONFIG.requiredPassphrase;
+      const consentOk = consent;
+
+      showError(els.errHandle, !handleOk);
+      // Only show pass error if they typed something (or attempted submit)
+      showError(els.errPass, !passOk);
+      showError(els.errConsent, !consentOk);
+
+      return { ok: handleOk && passOk && consentOk, handle, passOk, consentOk, handleOk };
+    }
+
+    function createSession(handle){
+      return {
+        v: 1,
+        handle,
+        createdAt: nowISO(),
+        gate: {
+          passedAt: nowISO(),
+          method: "passphrase+consent",
+        },
+        // Reserved for Step 2+ (modes, intent, flags, etc.)
+        sandbox: {
+          mode: null,
+          flags: {},
+        }
+      };
+    }
+
+    function renderDebug(){
+      const s = readSession();
+      const debugObj = {
+        time: nowISO(),
+        config: {
+          sessionKey: CONFIG.sessionKey,
+          minHandleLen: CONFIG.minHandleLen,
+          requiredPassphrase: "(hidden in UI; set in JS)",
+        },
+        session: s,
+      };
+      els.debug.textContent = JSON.stringify(debugObj, null, 2);
+    }
+
+    function renderSandbox(){
+      const s = readSession();
+      if(!s){
+        els.sbWelcome.textContent = "No session found. Returning to gate.";
+        setState(STATE.GATE);
+        return;
+      }
+      els.sbWelcome.textContent = `Welcome, ${s.handle}. Session created ${new Date(s.createdAt).toLocaleString()}.`;
+      els.sbSession.textContent = JSON.stringify(s, null, 2);
+    }
+
+    // =========================
+    // Event Wiring
+    // =========================
+    els.gateForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      // Validate and proceed
+      const result = validateGate();
+      if(!result.ok) {
+        renderDebug();
+        return;
+      }
+
+      const session = createSession(result.handle);
+      writeSession(session);
+      setState(STATE.SANDBOX);
+    });
+
+    // Autofill demo (for quick testing)
+    els.btnAutofill.addEventListener("click", () => {
+      els.handle.value = "Kevin";
+      els.passphrase.value = CONFIG.requiredPassphrase;
+      els.consent.checked = true;
+      // clear errors
+      showError(els.errHandle, false);
+      showError(els.errPass, false);
+      showError(els.errConsent, false);
+      renderDebug();
+    });
+
+    // Reset everything (gate + session)
+    els.btnResetAll.addEventListener("click", () => {
+      clearSession();
+      els.handle.value = "";
+      els.passphrase.value = "";
+      els.consent.checked = false;
+
+      showError(els.errHandle, false);
+      showError(els.errPass, false);
+      showError(els.errConsent, false);
+
+      setState(STATE.GATE);
+    });
+
+    els.btnBackToGate.addEventListener("click", () => {
+      setState(STATE.GATE);
+    });
+
+    els.btnClearSession.addEventListener("click", () => {
+      clearSession();
+      setState(STATE.GATE);
+    });
+
+    // Live validation (optional but helpful)
+    ["input", "change"].forEach(evt => {
+      els.handle.addEventListener(evt, () => { showError(els.errHandle, false); renderDebug(); });
+      els.passphrase.addEventListener(evt, () => { showError(els.errPass, false); renderDebug(); });
+      els.consent.addEventListener(evt, () => { showError(els.errConsent, false); renderDebug(); });
+    });
+
+    // =========================
+    // Boot
+    // =========================
+    (function init(){
+      const s = readSession();
+      setState(s ? STATE.SANDBOX : STATE.GATE);
+    })();
+  </script>
+</body>
+</html>
